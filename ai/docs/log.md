@@ -57,3 +57,10 @@ Append-only chronological record. Entries start with `## [YYYY-MM-DD] <operation
 - Updated [powerserver.md](powerserver.md): bring-up table success row, Resolution paragraph, BAR1 = 32 GB confirmed, OQ 7 closed (patch route on standby). [ai/plan/bios.md](../plan/bios.md): Status line (bring-up complete), execution-log success entry.
 - Remaining: NVIDIA driver on PVE host (blacklist nouveau, `pve-headers`, `nvidia-driver`), `nvidia-smi` = Tesla V100-PCIE-32GB ~32510 MiB, load/thermal smoke test, then model benchmarks.
 - Session log: [ai/sessions/2026-11-21-grub-fix-v100-bar-assigned.md](../sessions/2026-11-21-grub-fix-v100-bar-assigned.md).
+
+## [2026-12-20] ingest | Network configuration completed
+
+- **NIC inventory confirmed**: Huanan X79 v2.49P Green Deluxe has dual Realtek Gigabit Ethernet — enp7s0 (r8169 driver, used for vmbr0) and enp8s0 (r8169 driver, manual config, not in use).
+- **Network interface configured**: Linux bridge vmbr0 on enp7s0 with static IP 192.168.88.2/24, gateway 192.168.88.1, bridge-stp off, bridge-fd 0. Second NIC (enp8s0) available for future use.
+- **DNS configured**: search domain bigserv.loc, nameservers 127.0.0.1 (systemd-resolved), 192.168.88.1 (router), 1.1.1.1 (Cloudflare). Managed via Proxmox Node → System → GUI.
+- Updated [powerserver.md](powerserver.md): added Network configuration section with interface details, bridge config, DNS settings, and notes on NIC bandwidth limitations (1 GbE max ~110 MB/s).

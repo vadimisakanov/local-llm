@@ -58,6 +58,48 @@ DIY tower server, the high-capacity inference machine of the setup. Built on a C
 - Ample for the build: V100 250 W + E5-1650 v2 130 W + GT 730 ~50 W + AIO/fans ≈ 500–550 W worst case, ~2× headroom.
 - Use separate, dedicated cables for the V100's EPS 8-pin and the CPU EPS.
 
+## Network configuration (2026-12-20)
+
+### Physical NICs
+- **enp7s0** — Realtek Gigabit Ethernet (r8169 driver), used for the main bridge
+- **enp8s0** — Realtek Gigabit Ethernet (r8169 driver), configured manual (not in use)
+
+### Linux bridge (vmbr0)
+- **IP address:** 192.168.88.2/24
+- **Gateway:** 192.168.88.1
+- **Configuration:**
+  ```text
+  auto lo
+  iface lo inet loopback
+
+  iface enp7s0 inet manual
+
+  auto vmbr0
+  iface vmbr0 inet static
+          address 192.168.88.2/24
+          gateway 192.168.88.1
+          bridge-ports enp7s0
+          bridge-stp off
+          bridge-fd 0
+
+  iface enp8s0 inet manual
+
+  source /etc/network/interfaces.d/*
+  ```
+
+### DNS configuration
+- **Search domain:** bigserv.loc
+- **Nameservers:**
+  - 127.0.0.1 (systemd-resolved local cache)
+  - 192.168.88.1 (router/DHCP server)
+  - 1.1.1.1 (Cloudflare public DNS)
+- **File:** /etc/resolv.conf (managed via Proxmox Node → System → DNS GUI)
+
+### Notes
+- Both NICs are 1 GbE (Realtek RTL8169), so maximum transfer speed is ~110 MB/s between server and MacBook
+- The second NIC (enp8s0) is available for future use (bonding, separate network, or passthrough)
+- VMs and containers inherit DNS from host configuration when created via Proxmox
+
 ## V100 bring-up status (2026-11-16)
 
 Making the V100's ~16–32 GB BAR1 assignable above 4 GB ("Above 4G Decoding"). Working plan: [ai/plan/bios.md](../../ai/plan/bios.md).
